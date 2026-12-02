@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>놀러가자! - 어디로든 언제든지 놀러가보자!</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 동글동글한 한글 폰트(Jua, Gowun Dodum) 및 본문용(Noto Sans KR) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* 테마 색상 변수 설정 (라이트: 밝은 베이지 테마 / 다크: 어두운 갈색 테마) */
+        :root {
+            --bg-primary: #FAF5EE;
+            --bg-secondary: #F2E8DC;
+            --bg-card: #FFFFFF;
+            --bg-nav: rgba(250, 245, 238, 0.92);
+            --text-primary: #4A3424;
+            --text-secondary: #7C624E;
+            --text-subtitle: #5C3D28;
+            --accent-primary: #C88A55;
+            --accent-hover: #B27440;
+            --border-color: #E5D5C3;
+            --banner-box-bg: rgba(255, 255, 255, 0.78);
+            --banner-box-border: rgba(255, 255, 255, 0.9);
+            --shadow-color: rgba(74, 52, 36, 0.08);
+        }
+
+        body.dark-theme {
+            --bg-primary: #241911;
+            --bg-secondary: #312218;
+            --bg-card: #3B2A1E;
+            --bg-nav: rgba(36, 25, 17, 0.94);
+            --text-primary: #F5EBE0;
+            --text-secondary: #D4C2B0;
+            --text-subtitle: #F5EBE0;
+            --accent-primary: #D99B66;
+            --accent-hover: #E6AF7E;
+            --border-color: #523B2B;
+            /* 다크 모드에서도 반투명 흰색 느낌을 살리면서 베이지색 글씨가 선명히 보이도록 유리 질감 조합 */
+            --banner-box-bg: rgba(255, 255, 255, 0.22);
+            --banner-box-border: rgba(245, 235, 224, 0.45);
+            --shadow-color: rgba(0, 0, 0, 0.35);
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        /* 동글동글한 글씨체 클래스 */
+        .font-round {
+            font-family: 'Jua', 'Gowun Dodum', sans-serif;
+            letter-spacing: 0.02em;
+        }
+
+        .font-soft {
+            font-family: 'Gowun Dodum', sans-serif;
+        }
+
+        /* 네비게이션 바 스타일 */
+        .navbar-custom {
+            background-color: var(--bg-nav);
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        /* 메뉴 아이템 활성 상태 */
+        .nav-link {
+            color: var(--text-secondary);
+            position: relative;
+            transition: color 0.25s ease, background-color 0.25s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--text-primary);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 15%;
+            width: 70%;
+            height: 3px;
+            background-color: var(--accent-primary);
+            border-radius: 9999px;
+        }
+
+        /* 배너 위 중앙 반투명한 흰색의 모서리가 둥근 직사각형 */
+        .banner-overlay-box {
+            background-color: var(--banner-box-bg);
+            border: 1.5px solid var(--banner-box-border);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+            transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.3s ease;
+        }
+
+        .banner-subtitle {
+            color: var(--text-subtitle);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+            transition: color 0.35s ease;
+        }
+
+        body.dark-theme .banner-subtitle {
+            text-shadow: 0 2px 8px rgba(25, 16, 10, 0.75);
+        }
+
+        /* 테마 변경 토글 스위치 */
+        .theme-switch-track {
+            background-color: var(--bg-secondary);
+            border: 1.5px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .theme-switch-thumb {
+            background-color: var(--accent-primary);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+        }
+
+        body.dark-theme .theme-switch-thumb {
+            transform: translateX(28px);
+        }
+
+        /* 공통 카드 및 버튼 스타일 */
+        .theme-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 25px var(--shadow-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        .theme-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 32px var(--shadow-color);
+        }
+
+        .btn-accent {
+            background-color: var(--accent-primary);
+            color: #FFFFFF;
+            transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+        }
+
+        .btn-accent:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(200, 138, 85, 0.35);
+        }
+
+        /* 페이지 전환 애니메이션 */
+        .page-view {
+            display: none;
+            animation: fadeInPage 0.4s ease forwards;
+        }
+
+        .page-view.active-page {
+            display: block;
+        }
+
+        @keyframes fadeInPage {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 2. 페이지 최상단 메뉴 -->
+    <header class="navbar-custom sticky top-0 z-50 w-full">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            
+            <!-- 6. 왼쪽 끝: 놀러가자 로고 이미지 (클릭 시 '홈' 페이지로 이동) -->
+            <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-2 focus:outline-none group" title="홈으로 이동">
+                <img id="nav-logo-img" alt="놀러가자! 로고" class="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105" />
+            </a>
+
+            <!-- 3. 중앙 메뉴 항목: '홈', '멤버 프로필', '히스토리', '여행지' -->
+            <nav class="flex items-center space-x-1 sm:space-x-5 md:space-x-8">
+                <button onclick="navigateTo('home')" id="nav-btn-home" class="nav-link active font-round text-sm sm:text-lg px-2.5 py-2 rounded-xl">
+                    <i class="fa-solid fa-house mr-1.5 text-sm"></i>홈
+                </button>
+                <button onclick="navigateTo('members')" id="nav-btn-members" class="nav-link font-round text-sm sm:text-lg px-2.5 py-2 rounded-xl">
+                    <i class="fa-solid fa-users mr-1.5 text-sm"></i>멤버 프로필
+                </button>
+                <button onclick="navigateTo('history')" id="nav-btn-history" class="nav-link font-round text-sm sm:text-lg px-2.5 py-2 rounded-xl">
+                    <i class="fa-solid fa-camera-retro mr-1.5 text-sm"></i>히스토리
+                </button>
+                <button onclick="navigateTo('destinations')" id="nav-btn-destinations" class="nav-link font-round text-sm sm:text-lg px-2.5 py-2 rounded-xl">
+                    <i class="fa-solid fa-compass mr-1.5 text-sm"></i>여행지
+                </button>
+            </nav>
+
+            <!-- 5. 오른쪽 끝: 테마 변경 스위치 -->
+            <div class="flex items-center gap-2">
+                <span id="theme-label" class="hidden md:inline-block text-xs font-medium" style="color: var(--text-secondary);">
+                    라이트 테마
+                </span>
+                <button
+                    id="theme-toggle-btn"
+                    onclick="toggleTheme()"
+                    aria-label="테마 변경 스위치"
+                    class="theme-switch-track relative w-16 h-9 rounded-full p-1 flex items-center justify-between cursor-pointer focus:outline-none"
+                    title="라이트 / 다크 테마 전환"
+                >
+                    <i class="fa-solid fa-sun text-amber-500 text-xs ml-1.5 z-10"></i>
+                    <i class="fa-solid fa-moon text-amber-200 text-xs mr-1.5 z-10"></i>
+                    <span class="theme-switch-thumb absolute left-1 top-1 w-6 h-6 rounded-full shadow-md"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 (7. 각 항목별 개별 부가 페이지 구성) -->
+    <main class="flex-grow">
+
+        <!-- ==========================================
+             페이지 1: '홈' 페이지 (index.html 메인 화면)
+             ========================================== -->
+        <section id="page-home" class="page-view active-page">
+            
+            <!-- 8. 메뉴창 바로 아래 동영상 배너 -->
+            <div class="relative w-full h-[420px] sm:h-[480px] md:h-[540px] overflow-hidden border-b" style="border-color: var(--border-color);">
+                
+                <!-- 배경 캔버스 애니메이션 (외부 동영상 로드 지연/차단 시에도 끊김 없이 재생되는 여행 풍경 동영상 효과) -->
+                <canvas id="travel-video-canvas" class="absolute inset-0 w-full h-full object-cover"></canvas>
+
+                <!-- HTML5 동영상 배너 태그 -->
+                <video
+                    id="hero-video"
+                    class="absolute inset-0 w-full h-full object-cover opacity-85"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                >
+                    <source src="https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-a-beautiful-coastal-road-41522-large.mp4" type="video/mp4">
+                </video>
+
+                <!-- 동영상 위 은은한 그라데이션 오버레이 -->
+                <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/35"></div>
+
+                <!-- 9. 배너 위 중앙: 반투명한 흰색의 모서리가 둥근 직사각형 + 큰 로고 이미지 + 동글동글한 소제목 문구 -->
+                <div class="relative z-10 w-full h-full flex items-center justify-center px-4">
+                    <div class="banner-overlay-box rounded-3xl px-8 py-8 sm:px-14 sm:py-10 max-w-xl w-full text-center flex flex-col items-center">
+                        
+                        <!-- 크게 위치한 놀러가자 로고 이미지 -->
+                        <img
+                            id="hero-logo-img"
+                            alt="놀러가자! 메인 로고"
+                            class="w-56 sm:w-72 md:w-80 h-auto mx-auto mb-4 drop-shadow-sm transition-transform duration-300 hover:scale-105"
+                        />
+
+                        <!-- 로고 바로 밑 동글동글한 갈색 글씨체(다크 모드에서는 베이지 색 글씨체) 소제목 -->
+                        <p class="banner-subtitle font-round text-xl sm:text-2xl md:text-3xl tracking-wide mt-1">
+                            어디로든 언제든지 놀러가보자!
+                        </p>
+
+                        <!-- 감성 태그 배지 -->
+                        <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-soft">
+                            <span class="px-3 py-1 rounded-full bg-amber-900/15 backdrop-blur-sm" style="color: var(--text-subtitle);">
+                                #우정여행
+                            </span>
+                            <span class="px-3 py-1 rounded-full bg-amber-900/15 backdrop-blur-sm" style="color: var(--text-subtitle);">
+                                #맛집탐방
+                            </span>
+                            <span class="px-3 py-1 rounded-full bg-amber-900/15 backdrop-blur-sm" style="color: var(--text-subtitle);">
+                                #추억기록장
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10. 배너 아래: '멤버 프로필', '히스토리', '여행지' 3가지 페이지로 리디렉션되는 버튼 섹션 -->
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+                <div class="text-center mb-10">
+                    <span class="inline-block px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-3" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                        OUR TRAVEL SPACE
+                    </span>
+                    <h2 class="font-round text-2xl sm:text-3xl md:text-4xl">
+                        우리들의 여행 이야기가 시작되는 곳
+                    </h2>
+                    <p class="mt-2 text-sm sm:text-base" style="color: var(--text-secondary);">
+                        함께 떠나는 멤버들과 추억이 담긴 히스토리, 그리고 설레는 추천 여행지를 둘러보세요.
+                    </p>
+                </div>
+
+                <!-- 3가지 메인 리디렉션 카드 & 버튼 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                    
+                    <!-- 리디렉션 버튼 1: 멤버 프로필 -->
+                    <div class="theme-card rounded-3xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-6" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                                <i class="fa-solid fa-id-card-clip"></i>
+                            </div>
+                            <h3 class="font-round text-2xl mb-3">멤버 프로필</h3>
+                            <p class="text-sm sm:text-base leading-relaxed mb-6" style="color: var(--text-secondary);">
+                                계획러부터 맛집 탐험가, 전담 포토그래퍼까지! '놀러가자!' 크루의 개성 넘치는 멤버들과 각자의 여행 스타일을 만나보세요.
+                            </p>
+                        </div>
+                        <button
+                            onclick="navigateTo('members')"
+                            class="btn-accent w-full py-4 px-5 rounded-2xl font-round text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-md"
+                        >
+                            <span>멤버 프로필 보러가기</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- 리디렉션 버튼 2: 히스토리 -->
+                    <div class="theme-card rounded-3xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-6" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                                <i class="fa-solid fa-map-location-dot"></i>
+                            </div>
+                            <h3 class="font-round text-2xl mb-3">히스토리</h3>
+                            <p class="text-sm sm:text-base leading-relaxed mb-6" style="color: var(--text-secondary);">
+                                사계절 내내 전국 방방곡곡과 해외로 떠났던 우리의 발자취! 날짜별 여행 기록과 하이라이트 순간을 타임라인으로 감상하세요.
+                            </p>
+                        </div>
+                        <button
+                            onclick="navigateTo('history')"
+                            class="btn-accent w-full py-4 px-5 rounded-2xl font-round text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-md"
+                        >
+                            <span>히스토리 보러가기</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- 리디렉션 버튼 3: 여행지 -->
+                    <div class="theme-card rounded-3xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-6" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                                <i class="fa-solid fa-compass"></i>
+                            </div>
+                            <h3 class="font-round text-2xl mb-3">여행지</h3>
+                            <p class="text-sm sm:text-base leading-relaxed mb-6" style="color: var(--text-secondary);">
+                                바다, 산, 감성 도시부터 다음 시즌 버킷리스트까지! 우리가 사랑한 베스트 스팟과 꼭 가보고 싶은 추천 여행지를 확인하세요.
+                            </p>
+                        </div>
+                        <button
+                            onclick="navigateTo('destinations')"
+                            class="btn-accent w-full py-4 px-5 rounded-2xl font-round text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-md"
+                        >
+                            <span>여행지 보러가기</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- 모던한 하단 여행 요약 위젯 -->
+                <div class="mt-12 theme-card rounded-3xl p-6 sm:p-8">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+                        <div class="p-3 rounded-2xl" style="background-color: var(--bg-secondary);">
+                            <p class="text-xs font-medium mb-1" style="color: var(--text-secondary);">함께한 멤버</p>
+                            <p class="font-round text-2xl sm:text-3xl" style="color: var(--accent-primary);">6명</p>
+                        </div>
+                        <div class="p-3 rounded-2xl" style="background-color: var(--bg-secondary);">
+                            <p class="text-xs font-medium mb-1" style="color: var(--text-secondary);">다녀온 여행지</p>
+                            <p class="font-round text-2xl sm:text-3xl" style="color: var(--accent-primary);">14곳</p>
+                        </div>
+                        <div class="p-3 rounded-2xl" style="background-color: var(--bg-secondary);">
+                            <p class="text-xs font-medium mb-1" style="color: var(--text-secondary);">누적 여행 거리</p>
+                            <p class="font-round text-2xl sm:text-3xl" style="color: var(--accent-primary);">4,820km</p>
+                        </div>
+                        <div class="p-3 rounded-2xl" style="background-color: var(--bg-secondary);">
+                            <p class="text-xs font-medium mb-1" style="color: var(--text-secondary);">다음 여행 D-Day</p>
+                            <p class="font-round text-2xl sm:text-3xl" style="color: var(--accent-primary);">D-12</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             페이지 2: '멤버 프로필' 부가 페이지
+             ========================================== -->
+        <section id="page-members" class="page-view">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                
+                <!-- 상단 헤더 -->
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4 pb-6 border-b" style="border-color: var(--border-color);">
+                    <div>
+                        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold mb-2" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                            CREW MEMBERS
+                        </span>
+                        <h1 class="font-round text-3xl sm:text-4xl">놀러가자! 멤버 프로필</h1>
+                        <p class="mt-2 text-sm sm:text-base" style="color: var(--text-secondary);">
+                            어디로든 함께하면 즐거운 우리 멤버들의 역할과 여행 취향을 소개합니다.
+                        </p>
+                    </div>
+                    <button onclick="navigateTo('home')" class="self-start sm:self-auto px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 border transition" style="background-color: var(--bg-secondary); border-color: var(--border-color);">
+                        <i class="fa-solid fa-house"></i>
+                        <span>홈으로 돌아가기</span>
+                    </button>
+                </div>
+
+                <!-- 역할 필터 버튼 -->
+                <div class="flex flex-wrap gap-2 mb-8">
+                    <button onclick="filterMembers('all')" class="member-filter-btn btn-accent px-4 py-2 rounded-xl text-sm font-round" data-filter="all">전체 보기</button>
+                    <button onclick="filterMembers('planner')" class="member-filter-btn px-4 py-2 rounded-xl text-sm font-round border" style="background-color: var(--bg-card); border-color: var(--border-color);" data-filter="planner">계획 & 총무</button>
+                    <button onclick="filterMembers('explorer')" class="member-filter-btn px-4 py-2 rounded-xl text-sm font-round border" style="background-color: var(--bg-card); border-color: var(--border-color);" data-filter="explorer">맛집 & 액티비티</button>
+                    <button onclick="filterMembers('artist')" class="member-filter-btn px-4 py-2 rounded-xl text-sm font-round border" style="background-color: var(--bg-card); border-color: var(--border-color);" data-filter="artist">사진 & 감성</button>
+                </div>
+
+                <!-- 멤버 카드 그리드 -->
+                <div id="members-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- 자바스크립트로 렌더링 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             페이지 3: '히스토리' 부가 페이지
+             ========================================== -->
+        <section id="page-history" class="page-view">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                
+                <!-- 상단 헤더 -->
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4 pb-6 border-b" style="border-color: var(--border-color);">
+                    <div>
+                        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold mb-2" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                            TRAVEL ARCHIVE
+                        </span>
+                        <h1 class="font-round text-3xl sm:text-4xl">우리들의 여행 히스토리</h1>
+                        <p class="mt-2 text-sm sm:text-base" style="color: var(--text-secondary);">
+                            계절마다 차곡차곡 쌓아온 '놀러가자!'의 소중한 추억 기록장입니다.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="openNewMemoryModal()" class="btn-accent px-4 py-2.5 rounded-xl text-sm font-round flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>추억 추가하기</span>
+                        </button>
+                        <button onclick="navigateTo('home')" class="px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 border transition" style="background-color: var(--bg-secondary); border-color: var(--border-color);">
+                            <i class="fa-solid fa-house"></i>
+                            <span>홈으로</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 히스토리 타임라인 리스트 -->
+                <div id="history-list" class="space-y-8">
+                    <!-- 자바스크립트로 렌더링 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             페이지 4: '여행지' 부가 페이지
+             ========================================== -->
+        <section id="page-destinations" class="page-view">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                
+                <!-- 상단 헤더 -->
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4 pb-6 border-b" style="border-color: var(--border-color);">
+                    <div>
+                        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold mb-2" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                            TRAVEL DESTINATIONS
+                        </span>
+                        <h1 class="font-round text-3xl sm:text-4xl">우리가 픽한 추천 여행지</h1>
+                        <p class="mt-2 text-sm sm:text-base" style="color: var(--text-secondary);">
+                            언제 떠나도 기분 좋은 국내외 핫플레이스와 '놀러가자!' 크루의 버킷리스트 여행지입니다.
+                        </p>
+                    </div>
+                    <button onclick="navigateTo('home')" class="self-start sm:self-auto px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 border transition" style="background-color: var(--bg-secondary); border-color: var(--border-color);">
+                        <i class="fa-solid fa-house"></i>
+                        <span>홈으로 돌아가기</span>
+                    </button>
+                </div>
+
+                <!-- 여행지 테마 필터 버튼 -->
+                <div class="flex flex-wrap gap-2 mb-8">
+                    <button onclick="filterDestinations('all')" class="dest-filter-btn btn-accent px-4 py-2 rounded-xl text-sm font-round" data-filter="all">전체 여행지</button>
+                    <button onclick="filterDestinations('ocean')" class="dest-filter-btn px-4 py-2 rounded-xl text-sm font-round border" style="background-color: var(--bg-card); border-color: var(--border-color);" data-filter="ocean">바다 & 섬</button>
+                    <button onclick="filterDestinations('nature')" class="dest-filter-btn px-4 py-2 rounded-xl text-sm font-round border" style="background-color: var(--bg-card); border-color: var(--border-color);" data-filter="nature">자연 & 힐링</button>
+                    <button onclick="filterDestinations('city')" class="dest-filter-btn px-4 py-2 rounded-xl text-sm font-round border" style="background-color: var(--bg-card); border-color: var(--border-color);" data-filter="city">감성 도시 & 미식</button>
+                </div>
+
+                <!-- 여행지 카드 그리드 -->
+                <div id="destinations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- 자바스크립트로 렌더링 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 추억 추가 모달 (alert 대신 깔끔한 커스텀 모달 사용) -->
+    <div id="memory-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="theme-card rounded-3xl max-w-md w-full p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="font-round text-2xl">새로운 여행 히스토리 추가</h3>
+                <button onclick="closeNewMemoryModal()" class="w-8 h-8 rounded-full flex items-center justify-center" style="background-color: var(--bg-secondary);">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="addNewHistory(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">여행 제목</label>
+                    <input id="input-trip-title" type="text" required placeholder="예: 남해 바닷길 드라이브 여행" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style="background-color: var(--bg-primary); border-color: var(--border-color); color: var(--text-primary);">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">여행 날짜</label>
+                        <input id="input-trip-date" type="text" required placeholder="예: 2025.05.10 - 05.12" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style="background-color: var(--bg-primary); border-color: var(--border-color); color: var(--text-primary);">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">장소</label>
+                        <input id="input-trip-location" type="text" required placeholder="예: 경남 남해군" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style="background-color: var(--bg-primary); border-color: var(--border-color); color: var(--text-primary);">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">한줄 후기</label>
+                    <textarea id="input-trip-desc" rows="3" required placeholder="가장 기억에 남는 순간을 적어주세요!" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style="background-color: var(--bg-primary); border-color: var(--border-color); color: var(--text-primary);"></textarea>
+                </div>
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeNewMemoryModal()" class="w-1/2 py-3 rounded-xl font-round text-sm border" style="border-color: var(--border-color);">취소</button>
+                    <button type="submit" class="w-1/2 py-3 rounded-xl font-round text-sm btn-accent">기록 저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 푸터 -->
+    <footer class="mt-16 border-t py-8" style="background-color: var(--bg-secondary); border-color: var(--border-color);">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm" style="color: var(--text-secondary);">
+            <div class="flex items-center gap-3">
+                <span class="font-round text-base" style="color: var(--text-primary);">놀러가자!</span>
+                <span>|</span>
+                <span>어디로든 언제든지 놀러가보자!</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <button onclick="navigateTo('home')" class="hover:underline">홈</button>
+                <button onclick="navigateTo('members')" class="hover:underline">멤버 프로필</button>
+                <button onclick="navigateTo('history')" class="hover:underline">히스토리</button>
+                <button onclick="navigateTo('destinations')" class="hover:underline">여행지</button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /* =====================================================================
+           1. '놀러가자!' 로고 SVG 데이터 생성 및 테마별 업데이트
+           ===================================================================== */
+        function createLogoDataURI(isDark) {
+            const mainTextColor = isDark ? '#F5EBE0' : '#4A3424';
+            const subAccentColor = isDark ? '#E6AF7E' : '#C88A55';
+            const badgeBgColor = isDark ? '#3B2A1E' : '#F2E8DC';
+            const strokeColor = isDark ? '#523B2B' : '#E5D5C3';
+
+            const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 110" width="360" height="110">
+                <defs>
+                    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+                        <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.12"/>
+                    </filter>
+                </defs>
+                <!-- 왼쪽 여행 아이콘 배지 -->
+                <g filter="url(#softShadow)" transform="translate(12, 15)">
+                    <rect x="0" y="0" width="80" height="80" rx="24" fill="${badgeBgColor}" stroke="${strokeColor}" stroke-width="2.5"/>
+                    <!-- 태양과 산, 종이비행기 심볼 -->
+                    <circle cx="56" cy="24" r="9" fill="${subAccentColor}" />
+                    <path d="M14 64 L34 36 L52 56 L62 44 L70 64 Z" fill="${mainTextColor}" opacity="0.85" stroke-linejoin="round"/>
+                    <path d="M18 24 L64 16 L44 38 L38 29 Z" fill="${subAccentColor}"/>
+                </g>
+                <!-- '놀러가자!' 메인 로고 타이포그래피 -->
+                <text x="106" y="67" font-family="'Jua', 'Noto Sans KR', sans-serif" font-size="52" font-weight="bold" fill="${mainTextColor}" letter-spacing="1">
+                    놀러가자<tspan fill="${subAccentColor}">!</tspan>
+                </text>
+                <!-- 하단 영문 데코 -->
+                <text x="110" y="90" font-family="'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="${subAccentColor}" letter-spacing="3.5">
+                    LET'S GO TRAVEL
+                </text>
+            </svg>`.trim();
+
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        function updateLogoImages() {
+            const isDark = document.body.classList.contains('dark-theme');
+            const logoURI = createLogoDataURI(isDark);
+            const navLogo = document.getElementById('nav-logo-img');
+            const heroLogo = document.getElementById('hero-logo-img');
+
+            if (navLogo) navLogo.src = logoURI;
+            if (heroLogo) heroLogo.src = logoURI;
+        }
+
+        /* =====================================================================
+           2. 라이트 테마(밝은 베이지) / 다크 테마(어두운 갈색) 전환 스위치
+           ===================================================================== */
+        function toggleTheme() {
+            const body = document.body;
+            const themeLabel = document.getElementById('theme-label');
+
+            body.classList.toggle('dark-theme');
+            const isDark = body.classList.contains('dark-theme');
+
+            if (themeLabel) {
+                themeLabel.textContent = isDark ? '다크 테마' : '라이트 테마';
+            }
+
+            updateLogoImages();
+        }
+
+        /* =====================================================================
+           3. 페이지 라우팅 ('홈', '멤버 프로필', '히스토리', '여행지' 개별 페이지 전환)
+           ===================================================================== */
+        function navigateTo(pageKey) {
+            const pages = ['home', 'members', 'history', 'destinations'];
+            pages.forEach(key => {
+                const section = document.getElementById(`page-${key}`);
+                const navBtn = document.getElementById(`nav-btn-${key}`);
+                if (key === pageKey) {
+                    section.classList.add('active-page');
+                    navBtn.classList.add('active');
+                } else {
+                    section.classList.remove('active-page');
+                    navBtn.classList.remove('active');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =====================================================================
+           4. 멤버 프로필 데이터 및 렌더링
+           ===================================================================== */
+        const membersData = [
+            {
+                name: '김민준',
+                nickname: '분 단위 완벽 계획러',
+                role: 'planner',
+                roleBadge: '여행 총대 & 플래너',
+                icon: 'fa-compass',
+                favoriteSpot: '교토 & 제주 서쪽 해안도로',
+                motto: '숙소부터 숨은 골목 카페까지 동선은 제가 책임집니다!',
+                tags: ['#엑셀계획표', '#숙소장인', '#얼리버드']
+            },
+            {
+                name: '이서연',
+                nickname: '인생샷 포토그래퍼',
+                role: 'artist',
+                roleBadge: '전담 사진작가',
+                icon: 'fa-camera',
+                favoriteSpot: '강릉 안목해변 & 경주 황리단길',
+                motto: '노을 지는 순간의 따뜻한 색감을 사진으로 남겨요.',
+                tags: ['#필름카메라', '#감성스냅', '#보정장인']
+            },
+            {
+                name: '박지훈',
+                nickname: '현지인 맛집 레이더',
+                role: 'explorer',
+                roleBadge: '미식 탐험가',
+                icon: 'fa-utensils',
+                favoriteSpot: '전주 한옥마을 & 부산 자갈치',
+                motto: '여행의 절반은 맛있는 음식! 실패 없는 찐맛집만 찾습니다.',
+                tags: ['#웨이팅성공률100%', '#로컬노포', '#디저트투어']
+            },
+            {
+                name: '최유진',
+                nickname: '칼정산 스마트 총무',
+                role: 'planner',
+                roleBadge: '여행 총무',
+                icon: 'fa-wallet',
+                favoriteSpot: '여수 밤바다 & 삿포로',
+                motto: '예산은 알차게, 혜택은 풍성하게 챙기는 똑소리 총무!',
+                tags: ['#공금관리', '#할인쿠폰마스터', '#영수증수집가']
+            },
+            {
+                name: '정현우',
+                nickname: '베스트 드라이버',
+                role: 'explorer',
+                roleBadge: '드라이버 & 액티비티',
+                icon: 'fa-car-side',
+                favoriteSpot: '양양 서피비치 & 남해 독일마을',
+                motto: '해안도로 드라이브와 신나는 플레이리스트를 담당합니다.',
+                tags: ['#안전운전', '#DJ현우', '#서핑러버']
+            },
+            {
+                name: '한소희',
+                nickname: '브이로그 기록 요정',
+                role: 'artist',
+                roleBadge: '영상 & 다이어리',
+                icon: 'fa-video',
+                favoriteSpot: '춘천 호수뷰 캠핑장 & 대만 지우펀',
+                motto: '우리가 웃고 떠든 순간들을 귀여운 브이로그로 편집해요!',
+                tags: ['#브이로그편집', '#엽서수집', '#분위기메이커']
+            }
+        ];
+
+        function renderMembers(filter = 'all') {
+            const grid = document.getElementById('members-grid');
+            const filtered = filter === 'all' ? membersData : membersData.filter(m => m.role === filter);
+
+            grid.innerHTML = filtered.map(member => `
+                <div class="theme-card rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                                ${member.roleBadge}
+                            </span>
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                                <i class="fa-solid ${member.icon}"></i>
+                            </div>
+                        </div>
+                        <h3 class="font-round text-2xl">${member.name}</h3>
+                        <p class="text-xs font-medium mb-3" style="color: var(--accent-primary);">${member.nickname}</p>
+                        <p class="text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">
+                            "${member.motto}"
+                        </p>
+                        <div class="p-3 rounded-2xl text-xs mb-4" style="background-color: var(--bg-secondary);">
+                            <span class="font-bold"><i class="fa-solid fa-heart mr-1" style="color: var(--accent-primary);"></i>최애 여행지:</span>
+                            <span class="ml-1" style="color: var(--text-secondary);">${member.favoriteSpot}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-2 border-t" style="border-color: var(--border-color);">
+                        ${member.tags.map(tag => `<span class="text-xs px-2.5 py-1 rounded-lg" style="background-color: var(--bg-primary); color: var(--text-secondary);">${tag}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterMembers(category) {
+            document.querySelectorAll('.member-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.classList.add('btn-accent');
+                    btn.style.backgroundColor = '';
+                } else {
+                    btn.classList.remove('btn-accent');
+                    btn.style.backgroundColor = 'var(--bg-card)';
+                }
+            });
+            renderMembers(category);
+        }
+
+        /* =====================================================================
+           5. 히스토리 데이터 및 렌더링
+           ===================================================================== */
+        const historyData = [
+            {
+                season: '2025 SPRING',
+                title: '제주도 유채꽃 & 푸른 바닷길 일주',
+                date: '2025.03.21 - 2025.03.24',
+                location: '제주특별자치도 애월 · 성산',
+                desc: '노란 유채꽃밭에서 단체 사진을 찍고, 애월 해안도로를 따라 오픈카 드라이브를 즐겼던 봄맞이 힐링 여행!',
+                highlights: ['성산일출봉 일출 감상', '흑돼지 바비큐 파티', '우도 땅콩 아이스크림 투어'],
+                icon: 'fa-seedling'
+            },
+            {
+                season: '2024 WINTER',
+                title: '강원도 평창 설경 글램핑 & 스키 여행',
+                date: '2024.12.20 - 2024.12.22',
+                location: '강원도 평창군 대관령',
+                desc: '하얗게 눈 덮인 대관령 양떼목장을 산책하고, 밤에는 모닥불 앞에서 마시멜로를 구워 먹으며 불멍을 즐긴 겨울밤.',
+                highlights: ['대관령 눈꽃 트레킹', '야간 슬로프 스키', '모닥불 불멍 & 코코아'],
+                icon: 'fa-snowflake'
+            },
+            {
+                season: '2024 AUTUMN',
+                title: '경주 한옥 스테이 & 황리단길 야경 투어',
+                date: '2024.10.11 - 2024.10.13',
+                location: '경상북도 경주시 황남동',
+                desc: '고즈넉한 한옥 독채 숙소에서 다도를 즐기고, 은은한 조명이 켜진 동궁과 월지와 월정교 야경을 걸었던 가을 여행.',
+                highlights: ['동궁과 월지 야경 스냅', '한옥 마당 보드게임 밤샘', '경주 십원빵 & 황남옥수수'],
+                icon: 'fa-leaf'
+            },
+            {
+                season: '2024 SUMMER',
+                title: '강릉 & 양양 에메랄드빛 여름 바다 캠핑',
+                date: '2024.07.26 - 2024.07.28',
+                location: '강원도 강릉시 · 양양군',
+                desc: '시원한 파도 소리를 들으며 서핑 강습도 받고, 강릉 중앙시장에서 먹거리를 잔뜩 사 와 해변 피크닉을 즐긴 여름날.',
+                highlights: ['양양 첫 서핑 도전 성공', '안목해변 커피거리 브런치', '초당순두부 젤라또'],
+                icon: 'fa-umbrella-beach'
+            }
+        ];
+
+        function renderHistory() {
+            const container = document.getElementById('history-list');
+            container.innerHTML = historyData.map((item, idx) => `
+                <div class="theme-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
+                    <div class="flex items-start gap-5">
+                        <div class="w-14 h-14 rounded-2xl flex-shrink-0 flex items-center justify-center text-2xl" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                            <i class="fa-solid ${item.icon}"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span class="px-3 py-0.5 rounded-full text-xs font-bold" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                                    ${item.season}
+                                </span>
+                                <span class="text-xs font-medium" style="color: var(--text-secondary);">
+                                    <i class="fa-regular fa-calendar mr-1"></i>${item.date}
+                                </span>
+                                <span class="text-xs font-medium" style="color: var(--text-secondary);">
+                                    <i class="fa-solid fa-location-dot mr-1"></i>${item.location}
+                                </span>
+                            </div>
+                            <h3 class="font-round text-2xl mb-2">${item.title}</h3>
+                            <p class="text-sm sm:text-base leading-relaxed mb-4" style="color: var(--text-secondary);">
+                                ${item.desc}
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                ${item.highlights.map(h => `
+                                    <span class="text-xs px-3 py-1.5 rounded-xl font-medium" style="background-color: var(--bg-secondary);">
+                                        <i class="fa-solid fa-check mr-1" style="color: var(--accent-primary);"></i>${h}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openNewMemoryModal() {
+            const modal = document.getElementById('memory-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeNewMemoryModal() {
+            const modal = document.getElementById('memory-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function addNewHistory(event) {
+            event.preventDefault();
+            const title = document.getElementById('input-trip-title').value.trim();
+            const date = document.getElementById('input-trip-date').value.trim();
+            const location = document.getElementById('input-trip-location').value.trim();
+            const desc = document.getElementById('input-trip-desc').value.trim();
+
+            if (!title) return;
+
+            historyData.unshift({
+                season: 'NEW MEMORY',
+                title,
+                date,
+                location,
+                desc,
+                highlights: ['새로운 추억 등록 완료', '놀러가자 크루 함께함'],
+                icon: 'fa-star'
+            });
+
+            renderHistory();
+            closeNewMemoryModal();
+            event.target.reset();
+        }
+
+        /* =====================================================================
+           5-2. 여행지 데이터 및 렌더링
+           ===================================================================== */
+        const destinationsData = [
+            {
+                name: '제주 애월 & 협재 해안',
+                category: 'ocean',
+                badge: '바다 & 섬',
+                season: '사계절 추천',
+                icon: 'fa-water',
+                desc: '에메랄드빛 바다와 노을 지는 오션뷰 카페 거리! 드라이브와 인생샷을 동시에 잡는 최애 여행지입니다.',
+                spotPoint: '협재 해수욕장 · 한담해안산책로',
+                tags: ['#오션뷰드라이브', '#노을맛집', '#제주서쪽']
+            },
+            {
+                name: '경주 황리단길 & 한옥마을',
+                category: 'city',
+                badge: '감성 도시 & 미식',
+                season: '봄 · 가을 추천',
+                icon: 'fa-landmark',
+                desc: '고즈넉한 한옥 골목 사이로 트렌디한 소품샵과 맛집이 가득하며, 밤에는 동궁과 월지 야경 산책이 일품입니다.',
+                spotPoint: '황리단길 · 월정교 · 대릉원',
+                tags: ['#한옥스테이', '#야경산책', '#먹방투어']
+            },
+            {
+                name: '강원 평창 대관령 & 강릉',
+                category: 'nature',
+                badge: '자연 & 힐링',
+                season: '여름 · 겨울 추천',
+                icon: 'fa-mountain-sun',
+                desc: '초록빛 초원과 겨울 설경이 매력적인 대관령 목장부터 시원한 강릉 바다까지 한 번에 즐기는 힐링 코스입니다.',
+                spotPoint: '대관령 양떼목장 · 안목해변',
+                tags: ['#대자연힐링', '#불멍글램핑', '#커피거리']
+            },
+            {
+                name: '경남 남해 독일마을 & 상주은모래비치',
+                category: 'ocean',
+                badge: '바다 & 섬',
+                season: '봄 · 초여름 추천',
+                icon: 'fa-sailboat',
+                desc: '이국적인 주황색 지붕 마을과 잔잔하고 아름다운 남해 바다가 어우러진 낭만 가득한 드라이브 여행지입니다.',
+                spotPoint: '독일마을 · 다랭이마을 · 설리스카이워크',
+                tags: ['#이국적풍경', '#남해바다', '#힐링여행']
+            },
+            {
+                name: '전북 전주 한옥마을 & 객리단길',
+                category: 'city',
+                badge: '감성 도시 & 미식',
+                season: '사계절 추천',
+                icon: 'fa-bowl-food',
+                desc: '걸음마다 맛있는 길거리 간식과 정갈한 한상차림이 반겨주는 미식 여행의 성지! 한복 스냅 찍기에도 최고예요.',
+                spotPoint: '전주한옥마을 · 경기전 · 남부시장',
+                tags: ['#미식투어', '#한복스냅', '#전통감성']
+            },
+            {
+                name: '충북 단양 패러글라이딩 & 이끼터널',
+                category: 'nature',
+                badge: '자연 & 힐링',
+                season: '가을 추천',
+                icon: 'fa-parachute-box',
+                desc: '남한강이 한눈에 내려다보이는 하늘 위 패러글라이딩 액티비티와 신비로운 자연 포토존이 가득한 여행지입니다.',
+                spotPoint: '카페산 · 만천하스카이워크 · 도담삼봉',
+                tags: ['#패러글라이딩', '#액티비티', '#단풍명소']
+            }
+        ];
+
+        function renderDestinations(filter = 'all') {
+            const grid = document.getElementById('destinations-grid');
+            const filtered = filter === 'all' ? destinationsData : destinationsData.filter(d => d.category === filter);
+
+            grid.innerHTML = filtered.map(dest => `
+                <div class="theme-card rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                                ${dest.badge}
+                            </span>
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background-color: var(--bg-secondary); color: var(--accent-primary);">
+                                <i class="fa-solid ${dest.icon}"></i>
+                            </div>
+                        </div>
+                        <div class="text-xs font-bold mb-1" style="color: var(--accent-primary);">
+                            <i class="fa-regular fa-sun mr-1"></i>${dest.season}
+                        </div>
+                        <h3 class="font-round text-2xl mb-3">${dest.name}</h3>
+                        <p class="text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">
+                            ${dest.desc}
+                        </p>
+                        <div class="p-3 rounded-2xl text-xs mb-4" style="background-color: var(--bg-secondary);">
+                            <span class="font-bold"><i class="fa-solid fa-location-dot mr-1" style="color: var(--accent-primary);"></i>주요 스팟:</span>
+                            <span class="ml-1" style="color: var(--text-secondary);">${dest.spotPoint}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-2 border-t" style="border-color: var(--border-color);">
+                        ${dest.tags.map(tag => `<span class="text-xs px-2.5 py-1 rounded-lg" style="background-color: var(--bg-primary); color: var(--text-secondary);">${tag}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterDestinations(category) {
+            document.querySelectorAll('.dest-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.classList.add('btn-accent');
+                    btn.style.backgroundColor = '';
+                } else {
+                    btn.classList.remove('btn-accent');
+                    btn.style.backgroundColor = 'var(--bg-card)';
+                }
+            });
+            renderDestinations(category);
+        }
+
+        /* =====================================================================
+           6. 배너 배경 감성 여행 풍경 캔버스 애니메이션 (동영상 보조 및 무드 연출)
+           ===================================================================== */
+        function initBannerCanvas() {
+            const canvas = document.getElementById('travel-video-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let frame = 0;
+
+            function resize() {
+                width = canvas.width = canvas.parentElement.clientWidth;
+                height = canvas.height = canvas.parentElement.clientHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            const clouds = [
+                { x: 100, y: 80, s: 1.1, speed: 0.35 },
+                { x: 450, y: 120, s: 0.85, speed: 0.25 },
+                { x: 820, y: 65, s: 1.25, speed: 0.4 }
+            ];
+
+            function drawCloud(x, y, scale) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(scale, scale);
+                ctx.fillStyle = 'rgba(255, 252, 245, 0.65)';
+                ctx.beginPath();
+                ctx.arc(0, 0, 28, 0, Math.PI * 2);
+                ctx.arc(25, -8, 34, 0, Math.PI * 2);
+                ctx.arc(55, 0, 26, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function animate() {
+                frame += 0.015;
+                const isDark = document.body.classList.contains('dark-theme');
+
+                // 하늘 그라데이션
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+                if (isDark) {
+                    skyGrad.addColorStop(0, '#2A1B12');
+                    skyGrad.addColorStop(0.6, '#4B3222');
+                    skyGrad.addColorStop(1, '#6E4730');
+                } else {
+                    skyGrad.addColorStop(0, '#E8C59E');
+                    skyGrad.addColorStop(0.55, '#F6DEC3');
+                    skyGrad.addColorStop(1, '#D8A47F');
+                }
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, width, height);
+
+                // 따뜻한 태양 / 달
+                ctx.fillStyle = isDark ? 'rgba(245, 215, 175, 0.35)' : 'rgba(255, 245, 220, 0.7)';
+                ctx.beginPath();
+                ctx.arc(width * 0.78, height * 0.28 + Math.sin(frame) * 6, 55, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 흐르는 구름
+                clouds.forEach(c => {
+                    c.x += c.speed;
+                    if (c.x - 100 > width) c.x = -120;
+                    drawCloud(c.x, c.y, c.s);
+                });
+
+                // 멀리 보이는 능선과 바다 물결 애니메이션
+                for (let layer = 0; layer < 3; layer++) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, height);
+                    const baseH = height * (0.62 + layer * 0.11);
+                    for (let x = 0; x <= width; x += 20) {
+                        const y = baseH + Math.sin(x * 0.004 + frame * (0.8 + layer * 0.3) + layer) * (18 - layer * 3);
+                        ctx.lineTo(x, y);
+                    }
+                    ctx.lineTo(width, height);
+                    ctx.closePath();
+
+                    if (isDark) {
+                        const colors = ['rgba(68, 45, 31, 0.75)', 'rgba(50, 33, 22, 0.85)', 'rgba(36, 24, 16, 0.95)'];
+                        ctx.fillStyle = colors[layer];
+                    } else {
+                        const colors = ['rgba(205, 155, 110, 0.55)', 'rgba(176, 125, 82, 0.75)', 'rgba(138, 92, 56, 0.9)'];
+                        ctx.fillStyle = colors[layer];
+                    }
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // 초기 실행
+        window.addEventListener('DOMContentLoaded', () => {
+            updateLogoImages();
+            renderMembers();
+            renderHistory();
+            renderDestinations();
+            initBannerCanvas();
+        });
+    </script>
+</body>
+</html>
